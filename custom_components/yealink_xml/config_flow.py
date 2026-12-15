@@ -6,7 +6,7 @@ import hashlib
 import re
 import secrets
 from typing import Any
-from urllib.parse import quote, urlsplit, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 
 import voluptuous as vol
 from homeassistant import config_entries
@@ -15,24 +15,11 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .const import (
+    AFTER_ACTION_ENTITY,
+    AFTER_ACTION_MENU,
+    CONF_AFTER_ACTION,
     CONF_BASE_URL,
     CONF_ENTITIES,
-    CONF_TAP_BEHAVIOR,
-    CONF_AFTER_ACTION,
-    CONF_SHOW_CONTROLS_ENTRY,
-    CONF_STATE_WAIT,
-    TAP_BEHAVIOR_MENU,
-    TAP_BEHAVIOR_DEFAULT,
-    TAP_BEHAVIOR_TOGGLE,
-    AFTER_ACTION_MENU,
-    AFTER_ACTION_ENTITY,
-    DEFAULT_TAP_BEHAVIOR,
-    DEFAULT_AFTER_ACTION,
-    DEFAULT_SHOW_CONTROLS_ENTRY,
-    DEFAULT_STATE_WAIT,
-    DEFAULT_PHONE_ACTIONS,
-    PHONE_ACTIONS,
-    STATE_WAIT_OPTIONS,
     CONF_NEW_PASSWORD,
     CONF_NEW_USERNAME,
     CONF_PASSWORD_HASH,
@@ -44,8 +31,21 @@ from .const import (
     CONF_PHONE_VERIFY_SSL,
     CONF_PROFILE_ID,
     CONF_PROFILE_NAME,
+    CONF_SHOW_CONTROLS_ENTRY,
+    CONF_STATE_WAIT,
+    CONF_TAP_BEHAVIOR,
     CONF_USERNAME,
+    DEFAULT_AFTER_ACTION,
+    DEFAULT_PHONE_ACTIONS,
+    DEFAULT_SHOW_CONTROLS_ENTRY,
+    DEFAULT_STATE_WAIT,
+    DEFAULT_TAP_BEHAVIOR,
     DOMAIN,
+    PHONE_ACTIONS,
+    STATE_WAIT_OPTIONS,
+    TAP_BEHAVIOR_DEFAULT,
+    TAP_BEHAVIOR_MENU,
+    TAP_BEHAVIOR_TOGGLE,
     VIEW_PATH,
 )
 

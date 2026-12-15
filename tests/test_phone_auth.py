@@ -12,7 +12,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.yealink_xml import config_flow
-import custom_components.yealink_xml as yealink
+from custom_components.yealink_xml import auth as yealink
 from custom_components.yealink_xml.const import DOMAIN
 
 USERNAME = "phone"

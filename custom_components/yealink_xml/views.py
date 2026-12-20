@@ -7,6 +7,7 @@ from urllib.parse import quote
 
 from aiohttp import web
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
+from homeassistant.components.http.ban import process_success_login, process_wrong_login
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
@@ -99,15 +100,18 @@ class YealinkXmlView(HomeAssistantView):
         # emitted by this integration also carry an HMAC bound to the full
         # request path/query. This cannot be changed to another entity/action.
         # The signed-link check is cheap, so try it before the password hash.
-        if not (
-            _verify_signed_request(request, entry)
-            or await _async_verify_basic_auth(hass, request, entry)
-        ):
-            return web.Response(
-                status=401,
-                text="XML Browser authentication required",
-                headers={"WWW-Authenticate": 'Basic realm="Yealink XML Browser", charset="UTF-8"'},
-            )
+        if not _verify_signed_request(request, entry):
+            if not await _async_verify_basic_auth(hass, request, entry):
+                if "Authorization" in request.headers:
+                    # A wrong password, not a phone asking which login to send: Home Assistant
+                    # notifies about it and, with ip_ban_enabled, bans the address after repeats.
+                    await process_wrong_login(request)
+                return web.Response(
+                    status=401,
+                    text="XML Browser authentication required",
+                    headers={"WWW-Authenticate": 'Basic realm="Yealink XML Browser", charset="UTF-8"'},
+                )
+            process_success_login(request)
 
         selected = list(entry.options.get(CONF_ENTITIES, []))
         origin_url = str(entry.options.get(CONF_BASE_URL, "http://homeassistant.local:8123")).rstrip("/")

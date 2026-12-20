@@ -9,7 +9,7 @@ Use a compatible Yealink desk phone as a physical remote for Home Assistant.
 ## Features
 
 - **Control Home Assistant from the phone.** Open an XML menu to control lights and switches or run scenes and scripts.
-- **Choose what each phone sees.** Select and order its menu entries and protect the menu with its own login.
+- **Choose what each phone sees.** Select and order its menu entries and protect the menu with its own login. Wrong passwords show up as failed logins in Home Assistant, and are banned along with other failed logins if you use `ip_ban_enabled`.
 - **Send phone notifications.** Push a message to the screen with an optional beep or ringtone.
 
 Tested with the Yealink T42U.

@@ -132,3 +132,22 @@ async def test_password_hash_runs_once_per_session(client):
         )
         assert response.status == 401
     assert calls == 2
+
+
+async def test_wrong_passwords_reach_home_assistants_login_guard(client):
+    """A wrong password counts as a failed login (notice, and a ban with ip_ban_enabled)."""
+    with patch("custom_components.yealink_xml.views.process_wrong_login") as wrong:
+        # A phone asking without a login first is normal, not an attack.
+        response = await client.get(f"/api/yealink_xml/{PROFILE}?view=menu")
+        assert response.status == 401
+        assert not wrong.called
+
+        response = await client.get(
+            f"/api/yealink_xml/{PROFILE}?view=menu", headers=_basic(password="wrong")
+        )
+        assert response.status == 401
+        assert wrong.call_count == 1
+
+        response = await client.get(f"/api/yealink_xml/{PROFILE}?view=menu", headers=_basic())
+        assert response.status == 200
+        assert wrong.call_count == 1

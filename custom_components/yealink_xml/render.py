@@ -38,6 +38,10 @@ def _menu_state_label(state: Any) -> str:
     if current in {"unknown", "unavailable", "none"}:
         return current.title()
 
+    if domain in {"scene", "script", "button", "input_button"}:
+        # Their state is when they last ran; the row's action runs them.
+        return ""
+
     if domain == "light":
         if current == "on" and isinstance(attrs.get("brightness"), (int, float)):
             percent = round(float(attrs["brightness"]) * 100 / 255)
@@ -65,6 +69,10 @@ def _menu_state_label(state: Any) -> str:
         if unit:
             return f"{current} {unit}"
 
+    try:
+        float(current)
+    except ValueError:
+        return current.replace("_", " ").capitalize()
     return current
 
 
@@ -212,16 +220,16 @@ def _render_menu(
             )
         else:
             target = _entity_uri(endpoint_url, entity_id, menu_page=page)
-        items.append((f"{friendly} — {state_text}", target))
+        items.append((f"{friendly} — {state_text}" if state_text else friendly, target))
         if split_rows and default_action:
             items.append((f"Controls: {friendly}", _entity_uri(endpoint_url, entity_id, menu_page=page)))
     if start + entity_page_size < len(rows):
         items.append(("Next page →", _url(endpoint_url, view="menu", page=page + 1)))
     if not rows:
-        items.append(("No selected entities are currently available", _url(endpoint_url, view="menu", page=page)))
+        items.append(("No entities available", _url(endpoint_url, view="menu", page=page)))
     items.append(("↻ Refresh states", _url(endpoint_url, view="menu", page=page)))
     if not items:
-        items.append(("No selected entities are currently available", _url(endpoint_url, view="menu")))
+        items.append(("No entities available", _url(endpoint_url, view="menu")))
     if len(items) > 29:
         # Final safety cap for unusually large pages or future extra rows.
         # Retain the useful entities first and leave room for pagination.

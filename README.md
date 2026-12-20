@@ -2,35 +2,34 @@
 
 # Yealink XML Browser
 
-Use a compatible Yealink desk phone as a physical remote for Home Assistant.
+Turns a Yealink desk phone into a Home Assistant remote: a menu on its screen for lights, switches, locks, scenes and scripts, plus notifications pushed to the phone.
 
 [![Add to Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=vibribbonee&repository=yealink-xml&category=integration)
 
-## Features
+<img src="docs/phone.jpg" alt="The Home menu on the phone's screen" width="640">
 
-- **Control Home Assistant from the phone.** Open an XML menu to control lights and switches or run scenes and scripts.
-- **Choose what each phone sees.** Select and order its menu entries and protect the menu with its own login. Wrong passwords show up as failed logins in Home Assistant, and are banned along with other failed logins if you use `ip_ban_enabled`.
-- **Send phone notifications.** Push a message to the screen with an optional beep or ringtone.
+## What you get
+
+- **A menu per phone**, with the entities you pick, in your order, behind its own login. Wrong logins count as failed Home Assistant logins, so `ip_ban_enabled` bans them too.
+- **Notifications** on the phone's screen, with an optional beep or ringtone.
 
 Tested with the Yealink T42U.
 
-## Install
+## Setup
 
-Install from Home Assistant Marketplace and restart Home Assistant. Then go to **Settings → Devices & services → Add integration → Yealink XML Browser**. Choose the entities to expose, then use the setup notification to configure the phone’s XML Browser.
+1. Install with the button above and restart Home Assistant.
+2. **Settings → Devices & services → Add integration → Yealink XML Browser.** Pick the entities.
+3. Follow the notification it shows to point the phone's XML Browser at Home Assistant.
 
-[Phone notification action](custom_components/yealink_xml/services.yaml)
+In the phone's web interface, under **Features → Remote Control**:
 
-## Phone settings
+- **Action URI Allow IP List:** add Home Assistant's address (for the buttons).
+- **Push XML Server IP Address:** Home Assistant's address (for notifications).
 
-On the phone's web interface:
-- **Features → Remote Control → Action URI Allow IP List:** add Home Assistant's address, for the phone buttons.
-- **Features → Remote Control → Push XML Server IP Address:** Home Assistant's address, for notifications.
-- **Do Not Disturb buttons:** need `features.dnd.allow=1`.
+Do Not Disturb buttons also need `features.dnd.allow=1`.
 
-The menu login is stored as a salted hash, so Home Assistant can't show it again; set a new one in the options if you lose it. Over plain HTTP, the phone's web login travels unencrypted: use a trusted network or HTTPS.
+The menu login is stored hashed; if you forget it, set a new one under **Configure**. Plain HTTP sends the phone's login unencrypted, so use a trusted network or HTTPS.
 
-## Contributing
+## License
 
-Pull requests are welcome. Describe the change and how you tested it.
-
-[MIT license](LICENSE). OpenAI Codex assisted with development, testing, and documentation.
+[MIT](LICENSE)

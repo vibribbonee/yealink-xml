@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 
 import voluptuous as vol
 from aiohttp import BasicAuth, ClientError, ClientTimeout
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
@@ -59,7 +60,7 @@ def register_push_notification_service(hass: HomeAssistant) -> None:
             (
                 candidate
                 for candidate in hass.config_entries.async_entries(DOMAIN)
-                if candidate.entry_id == phone_entry_id
+                if candidate.entry_id == phone_entry_id and candidate.state is ConfigEntryState.LOADED
             ),
             None,
         )

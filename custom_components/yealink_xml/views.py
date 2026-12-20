@@ -8,7 +8,7 @@ from urllib.parse import quote
 from aiohttp import web
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.components.http.ban import process_success_login, process_wrong_login
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant
 
 from .actions import (
@@ -70,7 +70,11 @@ class YealinkXmlView(HomeAssistantView):
     async def _handle(self, request: web.Request, requested_profile: str | None) -> web.Response:
         """Select a profile, authenticate it, and serve XML or an allowed action."""
         hass: HomeAssistant = request.app[KEY_HASS]
-        entries = hass.config_entries.async_entries(DOMAIN)
+        # Only profiles that are set up: a disabled one must not serve menus or run actions.
+        entries = [
+            item for item in hass.config_entries.async_entries(DOMAIN)
+            if item.state is ConfigEntryState.LOADED
+        ]
         entry: ConfigEntry | None = None
 
         if requested_profile:

@@ -151,3 +151,23 @@ async def test_wrong_passwords_reach_home_assistants_login_guard(client):
         response = await client.get(f"/api/yealink_xml/{PROFILE}?view=menu", headers=_basic())
         assert response.status == 200
         assert wrong.call_count == 1
+
+
+async def test_a_disabled_profile_serves_nothing(hass, client):
+    """Disabling (or unloading) a phone's profile must stop its menu and actions."""
+    from homeassistant.config_entries import ConfigEntryDisabler, ConfigEntryState
+
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    response = await client.get(f"/api/yealink_xml/{PROFILE}?view=menu", headers=_basic())
+    assert response.status == 200
+
+    assert await hass.config_entries.async_set_disabled_by(entry.entry_id, ConfigEntryDisabler.USER)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.NOT_LOADED
+    response = await client.get(f"/api/yealink_xml/{PROFILE}?view=menu", headers=_basic())
+    assert response.status == 404
+
+    assert await hass.config_entries.async_set_disabled_by(entry.entry_id, None)
+    await hass.async_block_till_done()
+    response = await client.get(f"/api/yealink_xml/{PROFILE}?view=menu", headers=_basic())
+    assert response.status == 200

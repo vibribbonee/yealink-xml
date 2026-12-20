@@ -20,6 +20,15 @@ Install from Home Assistant Marketplace and restart Home Assistant. Then go to *
 
 [Phone notification action](custom_components/yealink_xml/services.yaml)
 
+## Phone settings
+
+On the phone's web interface:
+- **Features → Remote Control → Action URI Allow IP List:** add Home Assistant's address, for the phone buttons.
+- **Features → Remote Control → Push XML Server IP Address:** Home Assistant's address, for notifications.
+- **Do Not Disturb buttons:** need `features.dnd.allow=1`.
+
+The menu login is stored as a salted hash, so Home Assistant can't show it again; set a new one in the options if you lose it. Over plain HTTP, the phone's web login travels unencrypted: use a trusted network or HTTPS.
+
 ## Contributing
 
 Pull requests are welcome. Describe the change and how you tested it.

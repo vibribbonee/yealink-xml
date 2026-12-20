@@ -136,33 +136,17 @@ def _setup_notification_message(
     xml_browser_url = _phone_url(base_url, profile_id)
     embedded_url = _embedded_auth_url_template(base_url, profile_id, username)
     message = (
-        "Your Yealink XML Browser profile is configured. Follow these steps on the phone.\n\n"
-        "**1. XML Browser URL**\n\n"
-        f"Copy this URL into the phone's XML Browser / remote menu URL field:\n\n`{xml_browser_url}`\n\n"
-        "**2. Authentication**\n\n"
-        f"Username: `{username}`\n\n"
-        "Password: the password you entered while creating this profile. If the phone has separate "
-        "XML Browser username/password fields, enter the username and password there.\n\n"
-        "**If your phone only has one URL field**\n\n"
-        "Some phones accept credentials directly in the URL. Use this template, replacing "
-        "`<YOUR_PASSWORD>` with the password you chose (remove the angle brackets):\n\n"
-        f"`{embedded_url}`\n\n"
-        "For credentials-in-URL, a letters-and-numbers password is easiest; reserved URL characters need "
-        "percent-encoding. Prefer separate authentication fields when available because a URL containing "
-        "credentials may be saved in phone configuration or logs.\n\n"
-        "**Important:** the URL must use the Home Assistant address reachable from the phone, normally "
-        "the server's LAN IP and port `8123`. Do not expose this endpoint to the internet; plain HTTP "
-        "does not encrypt credentials. The URL is also shown on this profile's **Configure** screen; save there to refresh this notification."
+        "On the phone, set the XML Browser URL to:\n\n"
+        f"`{xml_browser_url}`\n\n"
+        f"Login: `{username}` and the password you chose.\n\n"
+        "If the phone has only a URL field, use this, with your password in place of "
+        "`<YOUR_PASSWORD>`:\n\n"
+        f"`{embedded_url}`"
     )
     if phone_url:
         message += (
-            "\n\n**Home Assistant phone controls**\n\n"
-            "This profile also has Yealink phone action buttons in Home Assistant. "
-            "On the phone, allow Action URI requests from the Home Assistant IP "
-            "(Features → Remote Control → Action URI Allow IP List). DND buttons "
-            "also require DND to be enabled (features.dnd.allow=1). To receive pushed "
-            "notifications, add the same Home Assistant IP under Features → Remote Control "
-            "→ Push XML Server IP Address."
+            "\n\nFor the phone buttons, allow Home Assistant under **Features → Remote "
+            "Control → Action URI Allow IP List** on the phone."
         )
     return message
 

@@ -1,0 +1,7 @@
+{
+  "services": {
+    "push_notification": {
+      "service": "mdi:phone-message-outline"
+    }
+  }
+}

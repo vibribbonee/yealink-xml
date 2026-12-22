@@ -11,6 +11,7 @@ from urllib.parse import quote, urlencode, urlsplit
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.components import persistent_notification
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
@@ -237,6 +238,55 @@ PHONE_ACTION_SELECTOR = selector.SelectSelector(
 )
 
 
+MENU_SECTION = "menu"
+PHONE_SECTION = "phone_buttons"
+LOGIN_SECTION = "login"
+MENU_FIELDS = (CONF_TAP_BEHAVIOR, CONF_AFTER_ACTION, CONF_SHOW_CONTROLS_ENTRY, CONF_STATE_WAIT)
+PHONE_FIELDS = (CONF_PHONE_URL, CONF_PHONE_USERNAME, CONF_PHONE_PASSWORD, CONF_PHONE_VERIFY_SSL, CONF_PHONE_ACTIONS)
+LOGIN_FIELDS = (CONF_NEW_USERNAME, CONF_NEW_PASSWORD)
+_SECTIONS = {MENU_SECTION: MENU_FIELDS, PHONE_SECTION: PHONE_FIELDS, LOGIN_SECTION: LOGIN_FIELDS}
+
+
+def _flatten(user_input: dict[str, Any]) -> dict[str, Any]:
+    """Fields arrive grouped by form section; the rest of the flow wants them flat."""
+    flat = {key: value for key, value in user_input.items() if key not in _SECTIONS}
+    for name in _SECTIONS:
+        flat.update(user_input.get(name) or {})
+    return flat
+
+
+def _nest(values: dict[str, Any]) -> dict[str, Any]:
+    """Flat values back into their sections, for suggested values."""
+    nested = {key: value for key, value in values.items() if not any(key in f for f in _SECTIONS.values())}
+    for name, fields in _SECTIONS.items():
+        nested[name] = {key: values[key] for key in fields if key in values}
+    return nested
+
+
+def _section_errors(errors: dict[str, str]) -> dict[str, str]:
+    """An error on a field inside a folded section shows at the top instead."""
+    inside = {key for fields in _SECTIONS.values() for key in fields}
+    moved = {key: value for key, value in errors.items() if key not in inside}
+    for key, value in errors.items():
+        if key in inside:
+            moved.setdefault("base", value)
+    return moved
+
+
+def _menu_section() -> section:
+    return section(
+        vol.Schema(
+            {
+                vol.Required(CONF_TAP_BEHAVIOR, default=DEFAULT_TAP_BEHAVIOR): TAP_BEHAVIOR_SELECTOR,
+                vol.Required(CONF_AFTER_ACTION, default=DEFAULT_AFTER_ACTION): AFTER_ACTION_SELECTOR,
+                vol.Required(CONF_SHOW_CONTROLS_ENTRY, default=DEFAULT_SHOW_CONTROLS_ENTRY): SHOW_CONTROLS_SELECTOR,
+                vol.Required(CONF_STATE_WAIT, default=str(DEFAULT_STATE_WAIT)): STATE_WAIT_SELECTOR,
+            }
+        ),
+        {"collapsed": True},
+    )
+
+
 class YealinkXmlConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Set up one independent Yealink phone profile."""
 
@@ -248,6 +298,7 @@ class YealinkXmlConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Create a named phone profile with its own allowlist and credentials."""
         errors: dict[str, str] = {}
         if user_input is not None:
+            user_input = _flatten(user_input)
             profile_name = str(user_input.get(CONF_PROFILE_NAME, "")).strip()
             profile_id = str(user_input.get(CONF_PROFILE_ID, "")).strip().lower()
             username = str(user_input.get(CONF_USERNAME, "")).strip()
@@ -346,15 +397,19 @@ class YealinkXmlConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required("password"): PASSWORD_SELECTOR,
                 vol.Required(CONF_BASE_URL, default=suggested_base_url): URL_SELECTOR,
                 vol.Required(CONF_ENTITIES, default=[]): ENTITY_SELECTOR,
-                vol.Required(CONF_TAP_BEHAVIOR, default=DEFAULT_TAP_BEHAVIOR): TAP_BEHAVIOR_SELECTOR,
-                vol.Required(CONF_AFTER_ACTION, default=DEFAULT_AFTER_ACTION): AFTER_ACTION_SELECTOR,
-                vol.Required(CONF_SHOW_CONTROLS_ENTRY, default=DEFAULT_SHOW_CONTROLS_ENTRY): SHOW_CONTROLS_SELECTOR,
-                vol.Required(CONF_STATE_WAIT, default=str(DEFAULT_STATE_WAIT)): STATE_WAIT_SELECTOR,
-                vol.Optional(CONF_PHONE_URL, default=""): URL_SELECTOR,
-                vol.Optional(CONF_PHONE_USERNAME): USERNAME_SELECTOR,
-                vol.Optional(CONF_PHONE_PASSWORD): PASSWORD_SELECTOR,
-                vol.Required(CONF_PHONE_VERIFY_SSL, default=True): SHOW_CONTROLS_SELECTOR,
-                vol.Required(CONF_PHONE_ACTIONS, default=list(DEFAULT_PHONE_ACTIONS)): PHONE_ACTION_SELECTOR,
+                vol.Required(MENU_SECTION): _menu_section(),
+                vol.Required(PHONE_SECTION): section(
+                    vol.Schema(
+                        {
+                            vol.Optional(CONF_PHONE_URL, default=""): URL_SELECTOR,
+                            vol.Optional(CONF_PHONE_USERNAME): USERNAME_SELECTOR,
+                            vol.Optional(CONF_PHONE_PASSWORD): PASSWORD_SELECTOR,
+                            vol.Required(CONF_PHONE_VERIFY_SSL, default=True): SHOW_CONTROLS_SELECTOR,
+                            vol.Required(CONF_PHONE_ACTIONS, default=list(DEFAULT_PHONE_ACTIONS)): PHONE_ACTION_SELECTOR,
+                        }
+                    ),
+                    {"collapsed": True},
+                ),
             }
         )
         preview_base = _preview_base_url(
@@ -366,13 +421,13 @@ class YealinkXmlConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         preview_user = str((user_input or {}).get(CONF_USERNAME, "<USERNAME>")).strip() or "<USERNAME>"
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(schema, user_input or {}),
+            data_schema=self.add_suggested_values_to_schema(schema, _nest(user_input or {})),
             description_placeholders={
                 "phone_url": _phone_url(preview_base, preview_id),
                 "embedded_url_template": _embedded_auth_url_template(preview_base, preview_id, preview_user),
                 "suggested_base_url": suggested_base_url or "",
             },
-            errors=errors,
+            errors=_section_errors(errors),
         )
 
     @staticmethod
@@ -392,6 +447,7 @@ class YealinkXmlOptionsFlow(config_entries.OptionsFlow):
         """Edit entity selection/order and optionally rotate phone credentials."""
         errors: dict[str, str] = {}
         if user_input is not None:
+            user_input = _flatten(user_input)
             current_options = dict(self.config_entry.options)
             profile_name = str(user_input.get(CONF_PROFILE_NAME, self.config_entry.title)).strip()
             entities = list(dict.fromkeys(user_input.get(CONF_ENTITIES, [])))
@@ -532,26 +588,38 @@ class YealinkXmlOptionsFlow(config_entries.OptionsFlow):
         }
         if user_input:
             suggested.update(user_input)
+        suggested = _nest(suggested)
 
         schema = vol.Schema(
             {
                 vol.Required(CONF_PROFILE_NAME, default=self.config_entry.title): PROFILE_NAME_SELECTOR,
                 vol.Required(CONF_BASE_URL, default=suggested_base_url): URL_SELECTOR,
                 vol.Required(CONF_ENTITIES, default=[]): ENTITY_SELECTOR,
-                vol.Required(CONF_TAP_BEHAVIOR, default=DEFAULT_TAP_BEHAVIOR): TAP_BEHAVIOR_SELECTOR,
-                vol.Required(CONF_AFTER_ACTION, default=DEFAULT_AFTER_ACTION): AFTER_ACTION_SELECTOR,
-                vol.Required(CONF_SHOW_CONTROLS_ENTRY, default=DEFAULT_SHOW_CONTROLS_ENTRY): SHOW_CONTROLS_SELECTOR,
-                vol.Required(CONF_STATE_WAIT, default=str(DEFAULT_STATE_WAIT)): STATE_WAIT_SELECTOR,
-                vol.Optional(CONF_NEW_USERNAME): USERNAME_SELECTOR,
-                vol.Optional(CONF_NEW_PASSWORD): PASSWORD_SELECTOR,
-                vol.Optional(CONF_PHONE_URL, default=""): URL_SELECTOR,
-                vol.Optional(CONF_PHONE_USERNAME): USERNAME_SELECTOR,
-                vol.Optional(CONF_PHONE_PASSWORD): PASSWORD_SELECTOR,
-                vol.Required(
-                    CONF_PHONE_VERIFY_SSL,
-                    default=current_options.get(CONF_PHONE_VERIFY_SSL, True),
-                ): SHOW_CONTROLS_SELECTOR,
-                vol.Required(CONF_PHONE_ACTIONS, default=list(DEFAULT_PHONE_ACTIONS)): PHONE_ACTION_SELECTOR,
+                vol.Required(MENU_SECTION): _menu_section(),
+                vol.Required(LOGIN_SECTION): section(
+                    vol.Schema(
+                        {
+                            vol.Optional(CONF_NEW_USERNAME): USERNAME_SELECTOR,
+                            vol.Optional(CONF_NEW_PASSWORD): PASSWORD_SELECTOR,
+                        }
+                    ),
+                    {"collapsed": True},
+                ),
+                vol.Required(PHONE_SECTION): section(
+                    vol.Schema(
+                        {
+                            vol.Optional(CONF_PHONE_URL, default=""): URL_SELECTOR,
+                            vol.Optional(CONF_PHONE_USERNAME): USERNAME_SELECTOR,
+                            vol.Optional(CONF_PHONE_PASSWORD): PASSWORD_SELECTOR,
+                            vol.Required(
+                                CONF_PHONE_VERIFY_SSL,
+                                default=current_options.get(CONF_PHONE_VERIFY_SSL, True),
+                            ): SHOW_CONTROLS_SELECTOR,
+                            vol.Required(CONF_PHONE_ACTIONS, default=list(DEFAULT_PHONE_ACTIONS)): PHONE_ACTION_SELECTOR,
+                        }
+                    ),
+                    {"collapsed": not current_options.get(CONF_PHONE_URL)},
+                ),
             }
         )
         preview_base = _preview_base_url(suggested.get(CONF_BASE_URL))
@@ -565,5 +633,5 @@ class YealinkXmlOptionsFlow(config_entries.OptionsFlow):
                 "embedded_url_template": _embedded_auth_url_template(preview_base, profile_id, current_username),
                 "suggested_base_url": suggested_base_url or "",
             },
-            errors=errors,
+            errors=_section_errors(errors),
         )

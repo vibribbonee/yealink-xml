@@ -3,149 +3,182 @@
     "step": {
       "user": {
         "title": "Connect a Yealink phone",
-        "description": "One profile per phone. After saving, a notification shows the phone's exact URL and setup steps.\n\nPhone URL: `{phone_url}`\n\nIf the phone has one URL field: `{embedded_url_template}`",
+        "description": "Phone URL: `{phone_url}`\n\nOne URL field: `{embedded_url_template}`",
         "data": {
-          "profile_name": "Friendly name (for example, Bedroom phone)",
-          "profile_id": "Short URL name (for example, bedroom)",
-          "username": "Phone XML Browser username (1–15 characters)",
-          "password": "Phone XML Browser password (8–15 characters)",
-          "entities": "Choose what this phone can control; drag to set menu order",
-          "base_url": "Home Assistant address the phone can reach",
-          "tap_behavior": "What happens when you select an entity",
-          "after_action": "Where the phone goes after an action",
-          "show_controls_entry": "Also show a Controls entry for advanced actions",
-          "state_wait": "Maximum wait for the updated device state",
-          "phone_url": "Yealink phone web interface URL (optional)",
-          "phone_username": "Yealink phone web interface username",
-          "phone_password": "Yealink phone web interface password",
-          "phone_verify_ssl": "Verify the phone's HTTPS certificate",
-          "phone_actions": "Phone action buttons to create"
+          "profile_name": "Name",
+          "profile_id": "URL name",
+          "username": "XML Browser username",
+          "password": "XML Browser password",
+          "entities": "What it controls",
+          "base_url": "Home Assistant address"
         },
         "data_description": {
-          "profile_name": "Only used as the menu title inside the phone.",
-          "profile_id": "Lowercase letters, numbers, - or _. Part of the URL; can't be changed later.",
-          "username": "For the phone's XML Browser login. Not your Home Assistant login.",
-          "password": "A new password for the phone, not your Home Assistant one.",
-          "entities": "Drag to set the menu order.",
-          "base_url": "An address the phone can reach.",
-          "tap_behavior": "Default: selecting a light or switch toggles it.",
-          "after_action": "Default: back to the main menu.",
-          "show_controls_entry": "Brightness, volume and more, when selecting already toggles.",
-          "state_wait": "Default 2 s. Raise it for slow cloud devices.",
-          "phone_url": "For example http://192.0.2.115. Leave blank for no phone buttons.",
-          "phone_username": "This is the phone web interface login, separate from the XML Browser credentials above.",
-          "phone_password": "The phone's web interface password.",
-          "phone_verify_ssl": "Turn off only for the phone's own factory certificate.",
-          "phone_actions": "The phone must allow Home Assistant's requests (see the README)."
+          "profile_name": "The menu title on the phone.",
+          "profile_id": "Lowercase, numbers, - or _. Can't change later.",
+          "username": "1–15 characters. A new login, just for the phone.",
+          "password": "8–15 characters.",
+          "entities": "Drag to set the order.",
+          "base_url": "An address the phone can reach."
+        },
+        "sections": {
+          "menu": {
+            "name": "Menu behavior",
+            "data": {
+              "tap_behavior": "Selecting an entity",
+              "after_action": "After an action",
+              "show_controls_entry": "Controls entry",
+              "state_wait": "Wait for new state"
+            },
+            "data_description": {
+              "show_controls_entry": "Brightness, volume and more, when selecting toggles.",
+              "state_wait": "Raise it for slow cloud devices."
+            }
+          },
+          "phone_buttons": {
+            "name": "Phone buttons (optional)",
+            "description": "Buttons in Home Assistant that work the phone itself.",
+            "data": {
+              "phone_url": "Phone address",
+              "phone_username": "Phone web login",
+              "phone_password": "Phone web password",
+              "phone_verify_ssl": "Check its HTTPS certificate",
+              "phone_actions": "Buttons"
+            },
+            "data_description": {
+              "phone_url": "For example http://192.0.2.115.",
+              "phone_verify_ssl": "Off only for the phone's factory certificate.",
+              "phone_actions": "The phone must allow it (see the README)."
+            }
+          }
         }
       }
     },
     "error": {
-      "invalid_profile_name": "Enter a profile name of 1–48 characters.",
-      "invalid_profile_id": "1–32 lowercase letters, numbers, - or _, starting with a letter or number.",
-      "duplicate_profile": "That profile ID is already used by another Yealink phone profile.",
-      "invalid_username": "Username must be 1–15 characters and cannot contain a colon or control characters.",
-      "invalid_password": "Password must be 8–15 characters.",
-      "select_entities": "Select at least one entity. You can change the selection and order later.",
-      "invalid_base_url": "Enter an address like http://192.0.2.50:8123, without a path.",
-      "invalid_tap_behavior": "Choose a valid tap behavior.",
-      "invalid_after_action": "Choose a valid after-action destination.",
-      "invalid_state_wait": "Choose one of the listed state-refresh wait times.",
-      "invalid_phone_url": "Enter an address like http://192.0.2.115, without a path.",
-      "phone_credentials_required": "Enter the phone URL, web interface username, and password to enable phone controls.",
-      "invalid_phone_username": "Enter a phone username of up to 64 characters without a colon or control characters.",
-      "invalid_phone_password": "Phone password must be at most 128 characters and cannot contain control characters.",
-      "invalid_phone_actions": "Select only the listed phone actions."
+      "invalid_profile_name": "1–48 characters.",
+      "invalid_profile_id": "1–32 lowercase letters, numbers, - or _.",
+      "duplicate_profile": "Another phone already uses this URL name.",
+      "invalid_username": "1–15 characters, no colon.",
+      "invalid_password": "8–15 characters.",
+      "select_entities": "Pick at least one entity.",
+      "invalid_base_url": "Use an address like http://192.0.2.50:8123, no path.",
+      "invalid_tap_behavior": "Pick one of the options.",
+      "invalid_after_action": "Pick one of the options.",
+      "invalid_state_wait": "Pick one of the options.",
+      "invalid_phone_url": "Use a phone address like http://192.0.2.115, no path.",
+      "phone_credentials_required": "Phone buttons need the address, login and password.",
+      "invalid_phone_username": "Phone login: up to 64 characters, no colon.",
+      "invalid_phone_password": "Phone password: up to 128 characters.",
+      "invalid_phone_actions": "Pick only the listed buttons."
     },
     "abort": {
-      "already_configured": "That Yealink phone profile ID is already in use. Choose a different ID for each phone."
+      "already_configured": "Another phone already uses this URL name."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Phone URL and menu options",
-        "description": "Phone URL: `{phone_url}`\n\nIf the phone has one URL field: `{embedded_url_template}`\n\nLeave the new login fields blank to keep the current login.",
+        "title": "Phone settings",
+        "description": "Phone URL: `{phone_url}`\n\nOne URL field: `{embedded_url_template}`",
         "data": {
-          "profile_name": "Friendly name shown in the phone menu",
-          "entities": "Choose what this phone can control; drag to set menu order",
-          "new_username": "New phone XML Browser username (optional)",
-          "new_password": "New phone XML Browser password (optional)",
-          "base_url": "Home Assistant address the phone can reach",
-          "tap_behavior": "What happens when you select an entity",
-          "after_action": "Where the phone goes after an action",
-          "show_controls_entry": "Also show a Controls entry for advanced actions",
-          "state_wait": "Maximum wait for the updated device state",
-          "phone_url": "Yealink phone web interface URL (optional)",
-          "phone_username": "Yealink phone web interface username",
-          "phone_password": "Yealink phone web interface password (leave blank to keep current)",
-          "phone_verify_ssl": "Verify the phone's HTTPS certificate",
-          "phone_actions": "Phone action buttons to create"
+          "profile_name": "Name",
+          "entities": "What it controls",
+          "base_url": "Home Assistant address"
         },
         "data_description": {
-          "profile_name": "A friendly label for the menu; changing this does not change the phone URL.",
-          "entities": "Drag to set the menu order.",
-          "new_username": "Only together with a new password.",
-          "new_password": "Leave blank to keep the current password.",
-          "base_url": "An address the phone can reach.",
-          "tap_behavior": "Default: selecting a light or switch toggles it.",
-          "after_action": "Default: back to the main menu.",
-          "show_controls_entry": "Brightness, volume and more, when selecting already toggles.",
-          "state_wait": "Default 2 s. Raise it for slow cloud devices.",
-          "phone_url": "For example http://192.0.2.115. Clear it to remove the phone buttons.",
-          "phone_username": "Separate from the XML Browser login. Changing this username requires entering its new password.",
-          "phone_password": "The phone's web interface password.",
-          "phone_verify_ssl": "Turn off only for the phone's own factory certificate.",
-          "phone_actions": "The phone must allow Home Assistant's requests (see the README)."
+          "profile_name": "The menu title. The URL stays the same.",
+          "entities": "Drag to set the order.",
+          "base_url": "An address the phone can reach."
+        },
+        "sections": {
+          "menu": {
+            "name": "Menu behavior",
+            "data": {
+              "tap_behavior": "Selecting an entity",
+              "after_action": "After an action",
+              "show_controls_entry": "Controls entry",
+              "state_wait": "Wait for new state"
+            },
+            "data_description": {
+              "show_controls_entry": "Brightness, volume and more, when selecting toggles.",
+              "state_wait": "Raise it for slow cloud devices."
+            }
+          },
+          "login": {
+            "name": "New XML Browser login",
+            "data": {
+              "new_username": "Username",
+              "new_password": "Password"
+            },
+            "data_description": {
+              "new_password": "Empty: keep the current login."
+            }
+          },
+          "phone_buttons": {
+            "name": "Phone buttons (optional)",
+            "description": "Buttons in Home Assistant that work the phone itself.",
+            "data": {
+              "phone_url": "Phone address",
+              "phone_username": "Phone web login",
+              "phone_password": "Phone web password",
+              "phone_verify_ssl": "Check its HTTPS certificate",
+              "phone_actions": "Buttons"
+            },
+            "data_description": {
+              "phone_url": "Empty: no phone buttons.",
+              "phone_verify_ssl": "Off only for the phone's factory certificate.",
+              "phone_actions": "The phone must allow it (see the README).",
+              "phone_password": "Empty: keep the current one.",
+              "phone_username": "A new username needs its password too."
+            }
+          }
         }
       }
     },
     "error": {
-      "invalid_profile_name": "Enter a profile name of 1–48 characters.",
-      "invalid_password": "Password must be 8–15 characters.",
-      "select_entities": "Select at least one entity.",
-      "credentials_together": "Enter both a new username and a new password, or leave both blank.",
-      "invalid_username": "Username must be 1–15 characters and cannot contain a colon or control characters.",
-      "invalid_base_url": "Enter an address like http://192.0.2.50:8123, without a path.",
-      "invalid_tap_behavior": "Choose a valid tap behavior.",
-      "invalid_after_action": "Choose a valid after-action destination.",
-      "invalid_state_wait": "Choose one of the listed state-refresh wait times.",
-      "invalid_phone_url": "Enter an address like http://192.0.2.115, without a path.",
-      "phone_credentials_required": "Enter the phone URL, web interface username, and password to enable phone controls.",
-      "phone_password_required_for_username_change": "Enter the new phone password when changing the phone username.",
-      "invalid_phone_username": "Enter a phone username of up to 64 characters without a colon or control characters.",
-      "invalid_phone_password": "Phone password must be at most 128 characters and cannot contain control characters.",
-      "invalid_phone_actions": "Select only the listed phone actions."
+      "invalid_profile_name": "1–48 characters.",
+      "invalid_password": "8–15 characters.",
+      "select_entities": "Pick at least one entity.",
+      "credentials_together": "Enter both a new username and password, or neither.",
+      "invalid_username": "1–15 characters, no colon.",
+      "invalid_base_url": "Use an address like http://192.0.2.50:8123, no path.",
+      "invalid_tap_behavior": "Pick one of the options.",
+      "invalid_after_action": "Pick one of the options.",
+      "invalid_state_wait": "Pick one of the options.",
+      "invalid_phone_url": "Use a phone address like http://192.0.2.115, no path.",
+      "phone_credentials_required": "Phone buttons need the address, login and password.",
+      "phone_password_required_for_username_change": "A new phone login needs its password too.",
+      "invalid_phone_username": "Phone login: up to 64 characters, no colon.",
+      "invalid_phone_password": "Phone password: up to 128 characters.",
+      "invalid_phone_actions": "Pick only the listed buttons."
     }
   },
   "services": {
     "push_notification": {
       "name": "Push notification",
-      "description": "Show a message on a Yealink phone, with an optional beep or ringtone.",
+      "description": "Show a message on a Yealink phone.",
       "fields": {
         "phone": {
           "name": "Phone",
-          "description": "Select the configured Yealink phone to notify."
+          "description": "Which phone."
         },
         "message": {
-          "name": "Message",
-          "description": "The text to display on the phone."
+          "name": "Message"
         },
         "title": {
           "name": "Title",
-          "description": "A short heading shown above the message."
+          "description": "Shown above the message."
         },
         "beep": {
           "name": "Beep",
-          "description": "Play a short notification tone when displaying the message."
+          "description": "A short tone."
         },
         "ring": {
           "name": "Play ringtone",
-          "description": "Play Ring1.wav with the message; the phone must have a usable ringer volume."
+          "description": "Plays Ring1.wav. Needs the ringer volume up."
         },
         "timeout": {
           "name": "Screen timeout",
-          "description": "Seconds before the phone leaves the notification screen (5–120)."
+          "description": "Seconds on screen (5–120)."
         }
       }
     }

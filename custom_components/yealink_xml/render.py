@@ -257,7 +257,7 @@ def _render_domain(hass: HomeAssistant, selected: list[str], domain: str, page: 
     if start + ENTITY_PAGE_SIZE < len(rows):
         items.append(("Next entities →", _url(base_url, view="domain", domain=domain, page=page + 1, menu_page=menu_page)))
     if not rows:
-        items.append(("No selected entities in this category", _url(base_url, view="menu", page=menu_page)))
+        items.append(("Nothing here yet", _url(base_url, view="menu", page=menu_page)))
     return _xml_menu(_domain_label(domain), items, base_url=base_url, previous=_url(base_url, view="menu", page=menu_page))
 
 

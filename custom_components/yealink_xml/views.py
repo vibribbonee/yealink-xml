@@ -154,7 +154,7 @@ class YealinkXmlView(HomeAssistantView):
             elif view == "entity":
                 entity_id = request.query.get("entity_id", "")
                 if _selected_and_state(hass, selected, entity_id) is None:
-                    xml = _error_xml("Entity is not selected or unavailable", endpoint_url, profile_name)
+                    xml = _error_xml("Not available", endpoint_url, profile_name)
                 else:
                     xml = _render_entity(
                         hass, selected, entity_id, choice_page,
@@ -165,11 +165,11 @@ class YealinkXmlView(HomeAssistantView):
                 action_id = request.query.get("action", "")
                 state = _selected_and_state(hass, selected, entity_id)
                 if state is None:
-                    xml = _error_xml("Entity is not selected or unavailable", endpoint_url, profile_name)
+                    xml = _error_xml("Not available", endpoint_url, profile_name)
                 else:
                     action = _available_actions(state).get(action_id)
                     if action is None:
-                        xml = _error_xml("Action is not allowed for this entity", endpoint_url, profile_name)
+                        xml = _error_xml("Not allowed here", endpoint_url, profile_name)
                     else:
                         service_data = {"entity_id": entity_id, **_resolve_action_data(state, action)}
                         previous_snapshot = _state_snapshot(state)
@@ -228,7 +228,7 @@ class YealinkXmlView(HomeAssistantView):
                                     choice_page,
                                     base_url=endpoint_url,
                                     menu_page=menu_page,
-                                    notice="Action failed; check Home Assistant logs",
+                                    notice="Didn't work; see the Home Assistant log",
                                 )
                             else:
                                 xml = _render_menu(
@@ -239,13 +239,13 @@ class YealinkXmlView(HomeAssistantView):
                                     profile_name,
                                     tap_behavior=tap_behavior,
                                     show_controls_entry=show_controls_entry,
-                                    notice="Action failed; check Home Assistant logs",
+                                    notice="Didn't work; see the Home Assistant log",
                                 )
             else:
                 xml = _error_xml("Unknown menu request", endpoint_url, profile_name)
         except Exception:  # noqa: BLE001 - don't return tracebacks to the phone
             _LOGGER.exception("Could not build Yealink XML response for profile %s", profile_id)
-            xml = _error_xml("Could not build menu; check Home Assistant logs", endpoint_url, profile_name)
+            xml = _error_xml("Menu failed; see the Home Assistant log", endpoint_url, profile_name)
 
         # Sign all child links after rendering. The initial URL still requires
         # Basic Auth; follow-up requests can safely work on phones that do not
